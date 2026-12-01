@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de 13º e Férias · Recibos em PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0E1B3D;--navy2:#1A2A5E;--indigo:#2B2F8F;--teal:#01516A;
+  --terra:#AD4402;--terra2:#C9580F;--beige:#E2DFD0;--beige2:#F4F2EA;
+  --black:#161616;--muted:#5E6275;--line:#E4E1D6;--ok:#1F7A4D;--bad:#B42318;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:'Montserrat',Arial,sans-serif;background:var(--beige2);color:var(--black);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:'DM Serif Display',Georgia,serif;font-weight:400}
+button,input,select{font-family:inherit;font-size:15px;color:inherit}
+
+/* topo */
+.top{background:radial-gradient(500px 260px at 92% 0%,rgba(43,47,143,.9),transparent 65%),linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:26px max(4vw,16px) 28px}
+.top .in{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.top .eyebrow{display:inline-block;background:var(--terra);font-size:11px;font-weight:700;letter-spacing:.1em;padding:4px 10px;border-radius:5px}
+.top h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08;margin-top:10px}
+.top p{color:#C7CBE0;font-size:13.5px;margin-top:6px;max-width:620px}
+.top .credit{font-size:12px;color:#C7CBE0;text-align:right}
+.top .credit b{color:#fff}
+
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 60px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:22px;align-items:start}
+.card{background:#fff;border-radius:var(--r);box-shadow:0 4px 18px rgba(14,27,61,.06);padding:22px 22px}
+.side{position:sticky;top:16px}
+.h3{font-size:22px;color:var(--navy);margin-bottom:12px;line-height:1.15}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.f label{font-size:12.5px;font-weight:700;color:var(--navy2)}
+.f label i{color:var(--terra);font-style:normal}
+.f input,.f select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;width:100%;min-height:44px;font-size:16px}
+.f input:focus,.f select:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 3px rgba(43,47,143,.12)}
+.f small{color:var(--muted);font-size:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+details{border-top:1px solid var(--beige2);margin-top:6px;padding-top:12px}
+summary{cursor:pointer;font-weight:700;color:var(--navy2);font-size:13.5px;margin-bottom:12px;list-style:none;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";width:22px;height:22px;border-radius:50%;background:var(--beige2);display:grid;place-items:center;font-weight:800}
+details[open] summary::before{content:"−"}
+.saved{display:flex;gap:6px;margin-bottom:14px}
+.saved select{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;background:var(--beige2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--terra);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;min-height:44px;font-size:14px}
+.btn:hover{background:var(--terra2)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--navy2)}
+.btn.navy{background:var(--navy2)}.btn.navy:hover{background:var(--indigo)}
+.btn.sm{padding:8px 14px;min-height:40px;font-size:13px}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+
+/* abas */
+.tabs{display:flex;gap:6px;background:#fff;padding:5px;border-radius:999px;box-shadow:0 4px 18px rgba(14,27,61,.06);width:max-content;max-width:100%;margin-bottom:18px}
+.tabs button{border:0;background:none;padding:10px 22px;border-radius:999px;font-weight:700;cursor:pointer;color:var(--muted);min-height:44px}
+.tabs button.on{background:var(--navy2);color:#fff}
+
+/* resultado */
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.hero .box{background:var(--beige2);border-radius:12px;padding:14px 16px}
+.hero .box.main{background:var(--navy);color:#fff}
+.hero .k{font-size:12px;font-weight:700;color:var(--muted)}
+.hero .box.main .k{color:#C7CBE0}
+.hero .v{font-family:'DM Serif Display',serif;font-size:clamp(22px,2.4vw,30px);color:var(--navy);line-height:1.15;margin-top:4px;white-space:nowrap}
+.hero .box.main .v{color:#fff}
+.hero .s{font-size:12.5px;color:var(--muted);margin-top:3px}
+.hero .box.main .s{color:#C7CBE0}
+.blk{margin-top:18px}
+.blk-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.blk-h h3{font-size:21px;color:var(--navy)}
+.blk-h .due{font-size:12.5px;font-weight:700;color:var(--terra);background:#FBEDE3;padding:4px 10px;border-radius:999px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--beige2);align-items:baseline}
+.ln b{font-size:14.5px;color:var(--navy);font-weight:700}
+.ln small{display:block;color:var(--muted);font-size:12.5px}
+.ln .val{font-weight:800;color:var(--navy2);white-space:nowrap;text-align:right}
+.ln.neg .val{color:var(--bad)}
+.ln.tot{background:var(--beige2);border-radius:12px;padding:12px 14px;border:0;margin-top:6px}
+.ln.tot .val{color:var(--terra);font-size:19px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin-top:6px}
+.al{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:10px;font-size:13.5px;margin-top:10px}
+.al.warn{background:#FDF3E1;color:#7A4B07}.al.bad{background:#FDE8E7;color:#7F1D1D}.al.info{background:#ECEEF8;color:var(--navy2)}.al.ok{background:#E7F4EC;color:#14532D}
+.al::before{content:"";width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:currentColor}
+.tip{background:var(--beige2);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:16px;color:#333}
+.tip b{color:var(--terra)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--navy2)}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+.empty .serif{font-size:26px;color:var(--navy);margin-bottom:6px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:999px;font-weight:600;font-size:13.5px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+/* pré-visualização do recibo */
+.modal{position:fixed;inset:0;background:rgba(14,27,61,.6);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;z-index:50;overflow:auto}
+.modal.on{display:flex}
+.modal .sheet{background:#fff;border-radius:14px;width:min(860px,100%);padding:20px}
+.modal .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.modal .bar h3{font-size:24px;color:var(--navy)}
+.modal .hint{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.preview{border:1px solid var(--line);border-radius:10px;padding:18px;overflow:auto}
+
+/* RECIBO (tela e impressão) */
+.rc{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:11.5px;line-height:1.4;border:1.5px solid #111;padding:14px 16px;background:#fff;min-width:620px}
+.rc .rh{display:flex;justify-content:space-between;gap:14px;border-bottom:1.5px solid #111;padding-bottom:8px;margin-bottom:8px}
+.rc .rh .emp{font-weight:700;font-size:13px}
+.rc .rh .ttl{text-align:right}
+.rc .rh .ttl b{display:block;font-size:14px;letter-spacing:.02em}
+.rc .via{font-size:10px;color:#444}
+.rc .dados{display:grid;grid-template-columns:2fr 1fr 1fr;gap:4px 14px;margin-bottom:8px}
+.rc .dados div span{display:block;font-size:9.5px;color:#555;text-transform:uppercase}
+.rc .dados div{font-weight:600}
+.rc table{width:100%;border-collapse:collapse;margin:6px 0}
+.rc th{border:1px solid #111;background:#eee;padding:4px 6px;font-size:10.5px;text-align:left}
+.rc td{border:1px solid #111;padding:4px 6px}
+.rc td.n,.rc th.n{text-align:right;white-space:nowrap}
+.rc tfoot td{font-weight:700;background:#f4f4f4}
+.rc .liq{display:flex;justify-content:space-between;font-weight:700;font-size:13px;border:1.5px solid #111;padding:6px 8px;margin-top:4px}
+.rc .decl{margin-top:8px;text-align:justify}
+.rc .ass{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:30px;text-align:center;font-size:10.5px}
+.rc .ass div{border-top:1px solid #111;padding-top:4px}
+.rc .lugar{margin-top:10px}
+.cut{border:0;border-top:1.5px dashed #888;margin:18px 0;position:relative}
+#print{display:none}
+
+@media (max-width:980px){.wrap{grid-template-columns:1fr}.side{position:static}}
+@media (max-width:600px){.hero,.fgrid{grid-template-columns:1fr}.top .credit{text-align:left}.tabs{width:100%}.tabs button{flex:1;padding:10px 8px}}
+@media print{
+  @page{size:A4;margin:10mm 12mm}
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  html,body{width:auto;margin:0;padding:0}
+  .rc{min-width:0;width:100%;break-inside:avoid;font-size:10.5px;line-height:1.3;padding:9px 12px}
+  .rc td,.rc th{padding:3px 6px}
+  .rc .dados{margin-bottom:5px}
+  .rc .ass{margin-top:20px}
+  .rc .lugar{margin-top:6px}
+  .cut{margin:5mm 0}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <div><span class="eyebrow">13º SALÁRIO E FÉRIAS 2026</span>
+  <h1>Calculadora de 13º e férias com recibo</h1>
+  <p>Informe empresa, empregado, admissão e salário. Os valores são calculados na hora, sem descontos de INSS e IRRF, e o recibo sai pronto para salvar em PDF.</p></div>
+  <div class="credit">Criado por <b>Vanessa Costa Silva</b><br>@vanessasilva.dp<br>Os dados ficam salvos só neste navegador.</div>
+</div></header>
+
+<div class="wrap">
+  <aside class="side card">
+    <h3 class="h3">Dados do empregado</h3>
+    <div class="saved">
+      <select id="savedSel" aria-label="Empregados salvos"></select>
+      <button class="btn ghost sm" id="saveEmp" title="Salvar este empregado">Salvar</button>
+      <button class="btn ghost sm" id="delEmp" title="Excluir da lista" style="color:var(--bad)">×</button>
+    </div>
+    <div class="f"><label for="empresa">Nome da empresa <i>*</i></label><input id="empresa" autocomplete="organization"></div>
+    <div class="f"><label for="nome">Nome do empregado <i>*</i></label><input id="nome"></div>
+    <div class="row2">
+      <div class="f"><label for="adm">Data de admissão <i>*</i></label><input id="adm" type="date"></div>
+      <div class="f"><label for="sal">Salário (R$) <i>*</i></label><input id="sal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <details id="extras">
+      <summary>Dados opcionais do recibo e do cálculo</summary>
+      <div class="f"><label for="cnpj">CNPJ da empresa</label><input id="cnpj" placeholder="00.000.000/0000-00"></div>
+      <div class="row2">
+        <div class="f"><label for="cpf">CPF do empregado</label><input id="cpf" placeholder="000.000.000-00"></div>
+        <div class="f"><label for="cargo">Cargo / função</label><input id="cargo"></div>
+      </div>
+      <div class="f"><label for="med">Médias de variáveis (R$)</label><input id="med" type="number" step="0.01" min="0" placeholder="0,00"><small>HE, adicionais, comissões</small></div>
+      <div class="f"><label for="cidade">Cidade do recibo</label><input id="cidade" placeholder="Ex.: Pouso Alegre/MG"></div>
+    </details>
+    <div class="acts" style="margin-top:6px"><button class="btn ghost sm" id="clearAll">Limpar campos</button></div>
+  </aside>
+
+  <main>
+    <div class="tabs" role="tablist">
+      <button data-tab="13" class="on" role="tab">13º salário</button>
+      <button data-tab="fer" role="tab">Férias</button>
+    </div>
+    <section id="v13"></section>
+    <section id="vfer" hidden></section>
+  </main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <div class="bar"><h3 id="mTitle">Recibo</h3>
+      <div class="acts" style="margin:0">
+        <label class="chk"><input type="checkbox" id="duasVias" checked> 2 vias na mesma folha</label>
+        <button class="btn ghost sm" id="mClose">Fechar</button>
+        <button class="btn sm" id="mPrint">Gerar PDF</button>
+      </div></div>
+    <p class="hint">Ao clicar em <b>Gerar PDF</b>, escolha <b>“Salvar como PDF”</b> no destino da impressão.</p>
+    <div class="preview" id="preview"></div>
+  </div>
+</div>
+<div id="print"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ============ TABELAS 2026 ============ */
+const ANO=2026;
+const FALTAS=[["0-5","Até 5 faltas",2.5,30],["6-14","6 a 14 faltas",2,24],["15-23","15 a 23 faltas",1.5,18],["24-32","24 a 32 faltas",1,12],["33+","Mais de 32 (perde o direito)",0,0]];
+const HOLIDAYS={"2026-01-01":1,"2026-04-03":1,"2026-04-21":1,"2026-05-01":1,"2026-09-07":1,"2026-10-12":1,"2026-11-02":1,"2026-11-15":1,"2026-11-20":1,"2026-12-25":1,
+"2027-01-01":1,"2027-03-26":1,"2027-04-21":1,"2027-05-01":1,"2027-09-07":1,"2027-10-12":1,"2027-11-02":1,"2027-11-15":1,"2027-11-20":1,"2027-12-25":1};
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+/* ============ UTIL ============ */
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{if(!s)return null;const[y,m,d]=s.split("-").map(Number);if(!y||!m||!d)return null;return new Date(y,m-1,d);};
+const br=d=>d?pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear():"—";
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const addYears=(d,n)=>new Date(d.getFullYear()+n,d.getMonth(),d.getDate());
+const r2=x=>Math.round(Number((x*100).toPrecision(12)))/100;
+const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return isFinite(n)?n:0;};
+const fmt=v=>(isFinite(v)?v:0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=v=>"R$ "+fmt(v);
+const dn=v=>String(v).replace(".",",");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isBank=d=>{const w=d.getDay();return w!==0&&w!==6&&!HOLIDAYS[iso(d)];};
+const prevBank=d=>{let x=new Date(d);while(!isBank(x))x=addDays(x,-1);return x;};
+const extData=d=>d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear();
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2400);}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+/* valor por extenso */
+const UN=["","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
+const DZ=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+const CT=["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];
+function c3(n){if(n===100)return"cem";const h=Math.floor(n/100),r=n%100,o=[];if(h)o.push(CT[h]);if(r>0&&r<20)o.push(UN[r]);else if(r>=20){const u=r%10;o.push(DZ[Math.floor(r/10)]+(u?" e "+UN[u]:""));}return o.join(" e ");}
+function inteiro(n){
+  const m=Math.floor(n/1e6),k=Math.floor(n/1000)%1000,u=n%1000,p=[];
+  if(m)p.push(m===1?"um milhão":c3(m)+" milhões");
+  if(k)p.push(k===1?"mil":c3(k)+" mil");
+  if(!u)return p.join(" e ");
+  const last=c3(u);if(!p.length)return last;
+  return p.join(" ")+((u<100||u%100===0)?" e ":" ")+last;
+}
+function extenso(v){
+  v=r2(v);const i=Math.floor(v),c=Math.round((v-i)*100);const p=[];
+  if(i)p.push(inteiro(i)+(i>=1e6&&i%1e6===0?" de reais":(i===1?" real":" reais")));
+  if(c)p.push(c3(c)+(c===1?" centavo":" centavos"));
+  return p.length?p.join(" e "):"zero real";
+}
+
+function avosPeriodo(adm,ref){
+  if(!adm||!ref||adm>ref)return 0;let n=0,cur=new Date(adm);
+  while(true){const next=new Date(cur.getFullYear(),cur.getMonth()+1,cur.getDate());const end=addDays(next,-1);
+    if(end<=ref){n++;cur=next;if(n>=12)break;}else{const rem=Math.round((ref-cur)/864e5)+1;if(rem>=15)n++;break;}}
+  return Math.min(n,12);
+}
+
+/* ============ ESTADO ============ */
+const KEY="dp-calc-13-ferias-v1";
+const FIELDS=["empresa","nome","adm","sal","cnpj","cpf","cargo","med","cidade"];
+const DEF={tab:"13",p13:{dt1:"",dt2:"",avos:""},fer:{tipo:"individuais",ini:"",dias:"30",faltas:"0-5",abono:"0",saldo:"",dtpag:""},emp:{},saved:{}};
+let S=Object.assign(JSON.parse(JSON.stringify(DEF)),store.get(KEY,{}));
+S.p13=Object.assign({},DEF.p13,S.p13);S.fer=Object.assign({},DEF.fer,S.fer);S.emp=S.emp||{};S.saved=S.saved||{};
+const save=()=>store.set(KEY,S);
+const E=()=>{const e={};FIELDS.forEach(k=>e[k]=S.emp[k]??"");return e;};
+const okBase=()=>{const e=E();return e.empresa.trim()&&e.nome.trim()&&parse(e.adm)&&num(e.sal)>0;};
+
+/* ============ CÁLCULO 13º ============ */
+function calc13(){
+  const e=E(),adm=parse(e.adm),sal=num(e.sal),med=num(e.med);
+  let avos=0,meses=[];
+  for(let m=0;m<12;m++){const ini=new Date(ANO,m,1),fim=new Date(ANO,m+1,0);const a=adm&&adm>ini?adm:ini;
+    const dias=fim>=a?Math.round((fim-a)/864e5)+1:0;if(dias>=15){avos++;meses.push(m);}}
+  const auto=avos; if(S.p13.avos!==""&&S.p13.avos!==undefined) avos=Math.min(12,Math.max(0,Math.round(num(S.p13.avos))));
+  const rem=r2(sal+med);
+  const R={avos,auto,rem,sal,med};
+  R.integral=r2(rem/12*avos);R.p1=r2(R.integral/2);
+  R.p2=r2(R.integral-R.p1);
+  R.fgts1=r2(R.p1*0.08);R.fgts2=r2((R.integral-R.p1)*0.08);
+  R.dt1=parse(S.p13.dt1)||new Date(ANO,10,30);R.dt2=parse(S.p13.dt2)||new Date(ANO,11,18);
+  R.inicioMes=meses.length?meses[0]:null;
+  return R;
+}
+
+/* ============ CÁLCULO FÉRIAS ============ */
+function calcFer(){
+  const e=E(),f=S.fer,adm=parse(e.adm),sal=num(e.sal),med=num(e.med);
+  const ini=parse(f.ini),dias=Math.max(0,Math.round(num(f.dias)));
+  const fx=FALTAS.find(x=>x[0]===f.faltas)||FALTAS[0];
+  const R={rem:r2(sal+med),sal,med,ini,dias,alerts:[],tipo:f.tipo};
+  if(!adm||!ini)return R;
+  let anos=0;while(addYears(adm,anos+1)<=ini)anos++;
+  R.anos=anos;
+  if(anos>=1){R.paIni=addYears(adm,anos-1);R.paFim=addDays(addYears(adm,anos),-1);R.prop=false;R.direito=fx[3];R.dtxt=fx[1].toLowerCase()+" no período aquisitivo";}
+  else{R.paIni=adm;R.paFim=addDays(addYears(adm,1),-1);R.prop=true;R.av=avosPeriodo(adm,addDays(ini,-1));R.direito=r2(R.av*fx[2]);R.dtxt=`${R.av}/12 avos × ${dn(fx[2])} dias (${fx[1].toLowerCase()})`;}
+  if(f.saldo!==""&&f.saldo!==undefined){R.direito=num(f.saldo);R.dtxt="saldo de dias informado";}
+  if(f.tipo==="coletivas"){R.abono=0;R.fer=Math.min(R.direito,dias);R.lic=r2(Math.max(0,dias-R.fer));}
+  else{R.abono=Math.min(Math.max(0,Math.round(num(f.abono))),Math.floor(R.direito/3));R.fer=Math.min(dias,r2(R.direito-R.abono));R.lic=0;}
+  const gozo=f.tipo==="coletivas"?dias:R.fer;
+  R.fim=addDays(ini,Math.ceil(gozo)-1);R.ret=addDays(ini,Math.ceil(gozo));
+  R.vf=r2(R.rem/30*R.fer);R.terco=r2(R.vf/3);R.bruto=r2(R.vf+R.terco);
+  R.vab=r2(R.rem/30*R.abono);R.tab=r2(R.vab/3);
+  R.total=r2(R.bruto+R.vab+R.tab);
+  R.vl=r2(R.rem/30*R.lic);
+  R.payLim=addDays(ini,-2);R.payRec=prevBank(R.payLim);
+  R.dtpag=parse(f.dtpag)||R.payRec;
+  const A=R.alerts;
+  if(f.tipo==="individuais"&&R.prop)A.push(["bad","Empregado com menos de 12 meses de casa: férias individuais só depois de completar o período aquisitivo. Para proporcionais, use “Férias coletivas”."]);
+  if(f.tipo==="individuais"&&R.paFim&&addYears(R.paFim,1)<ini)A.push(["warn",`O período concessivo deste aquisitivo terminou em ${br(addYears(R.paFim,1))}. Verifique se há férias vencidas (pagamento em dobro, art. 137).`]);
+  if(f.tipo==="coletivas"&&dias<10)A.push(["bad","Férias coletivas precisam de pelo menos 10 dias corridos (art. 139, §1º)."]);
+  if(f.tipo==="individuais"&&R.fer>0&&R.fer<5)A.push(["bad","Nenhum período de férias pode ter menos de 5 dias corridos (art. 134, §1º)."]);
+  const n1=addDays(ini,1),n2=addDays(ini,2);
+  if(ini.getDay()===0||HOLIDAYS[iso(ini)])A.push(["bad",`O início (${br(ini)}) cai em domingo ou feriado.`]);
+  else if(n1.getDay()===0||n2.getDay()===0||HOLIDAYS[iso(n1)]||HOLIDAYS[iso(n2)])A.push(["bad",`Início vedado: ${br(ini)} está nos 2 dias que antecedem feriado ou repouso semanal (art. 134, §3º).`]);
+  if(R.dtpag>R.payLim)A.push(["bad",`Pagamento em ${br(R.dtpag)}: depois do prazo de 2 dias antes do início (art. 145).`]);
+  if(R.lic>0)A.push(["info",`${dn(R.lic)} dia(s) excedente(s) viram licença remunerada (${money(R.vl)} brutos), paga na folha do mês. Não entra no recibo de férias.`]);
+  return R;
+}
+
+/* ============ TELAS ============ */
+const ln=(t,s,v,cls="")=>`<div class="ln ${cls}"><div><b>${t}</b>${s?`<small>${s}</small>`:""}</div><div class="val">${v}</div></div>`;
+const empty=t=>`<div class="card empty"><div class="serif">${t}</div><p>Preencha nome da empresa, nome do empregado, data de admissão e salário ao lado.</p></div>`;
+const inp=(id,label,type,val,help="",attrs="")=>`<div class="f"><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${esc(val)}" ${attrs}>${help?`<small>${help}</small>`:""}</div>`;
+
+function view13(){
+  if(!okBase())return empty("Cálculo do 13º salário");
+  const R=calc13(),e=E();
+  return `<div class="card">
+   <div class="hero">
+    <div class="box"><div class="k">Avos de ${ANO}</div><div class="v">${R.avos}/12</div><div class="s">${R.avos===12?"13º integral":"13º proporcional"}</div></div>
+    <div class="box"><div class="k">1ª parcela</div><div class="v">${money(R.p1)}</div><div class="s">Pagar até ${br(new Date(ANO,10,30))}</div></div>
+    <div class="box main"><div class="k">2ª parcela</div><div class="v">${money(R.p2)}</div><div class="s">Pagar até ${br(new Date(ANO,11,18))}</div></div>
+   </div>
+   ${R.avos===0?`<div class="al bad">Admissão em ${br(parse(e.adm))}: sem nenhum mês com 15 dias ou mais em ${ANO}, não há 13º a pagar.</div>`:""}
+   <div class="blk"><div class="blk-h"><h3>1ª parcela</h3><span class="due">até 30/11/${ANO}</span></div>
+    ${ln("Remuneração base",`salário ${fmt(R.sal)}${R.med?" + médias "+fmt(R.med):""}`,money(R.rem))}
+    ${ln("Avos de direito",R.avos!==R.auto?`ajustado manualmente (automático: ${R.auto}/12)`:"meses de "+ANO+" com 15 dias ou mais trabalhados",R.avos+"/12")}
+    ${ln("13º proporcional",`${fmt(R.rem)} ÷ 12 × ${R.avos}`,money(R.integral))}
+    ${ln("1ª parcela","13º ÷ 2 · FGTS de "+money(R.fgts1)+" na competência 11/"+ANO,money(R.p1),"tot")}
+    <div class="acts"><button class="btn navy" data-rec="p1">Recibo da 1ª parcela</button></div>
+   </div>
+   <div class="blk"><div class="blk-h"><h3>2ª parcela</h3><span class="due">até 18/12/${ANO}</span></div>
+    ${ln("13º salário integral (bruto)",`${fmt(R.rem)} ÷ 12 × ${R.avos}`,money(R.integral))}
+    ${ln("(−) Adiantamento da 1ª parcela","",money(R.p1),"neg")}
+    ${ln("2ª parcela","13º integral − 1ª parcela · FGTS de "+money(R.fgts2)+" na competência 12/"+ANO,money(R.p2),"tot")}
+    <div class="acts"><button class="btn navy" data-rec="p2">Recibo da 2ª parcela</button></div>
+   </div>
+   <details class="blk"><summary>Ajustes do recibo (datas de pagamento e avos)</summary>
+    <div class="fgrid">
+     ${inp("p13-dt1","Data de pagamento da 1ª parcela","date",S.p13.dt1,"Vazio: 30/11/"+ANO)}
+     ${inp("p13-dt2","Data de pagamento da 2ª parcela","date",S.p13.dt2,"Vazio: 18/12/"+ANO)}
+     ${inp("p13-avos","Avos (ajuste manual)","number",S.p13.avos,"Use se houver faltas ou afastamento pelo INSS","min=0 max=12 step=1")}
+    </div>
+   </details>
+   <div class="tip"><b>Regras usadas:</b> 1/12 por mês com 15 dias ou mais em ${ANO} · 1ª parcela = metade do 13º proporcional · 2ª parcela = 13º integral − 1ª parcela · valores brutos, sem descontos de INSS e IRRF. Médias de variáveis entram como valor único; o ajuste das médias até 08/01/2027 não está neste cálculo.</div>
+  </div>`;
+}
+
+function viewFer(){
+  if(!okBase())return empty("Cálculo de férias");
+  const f=S.fer,R=calcFer();
+  const form=`<div class="fgrid">
+    <div class="f"><label for="f-tipo">Tipo de férias</label><select id="f-tipo">${[["individuais","Férias individuais"],["coletivas","Férias coletivas"]].map(o=>`<option value="${o[0]}" ${f.tipo===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>
+    ${inp("f-ini","Início das férias","date",f.ini)}
+    ${inp("f-dias",f.tipo==="coletivas"?"Dias corridos das coletivas":"Dias de gozo","number",f.dias,"","min=0 step=1")}
+    <div class="f"><label for="f-faltas">Faltas injustificadas no período</label><select id="f-faltas">${FALTAS.map(o=>`<option value="${o[0]}" ${f.faltas===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>
+    ${f.tipo==="individuais"?inp("f-abono","Dias de abono pecuniário","number",f.abono,"Até 1/3 do direito (art. 143)","min=0 step=1"):""}
+    ${inp("f-saldo","Dias de direito (opcional)","number",f.saldo,"Vazio: calcula pela admissão e faltas","min=0 step=0.5")}
+    ${inp("f-dtpag","Data do pagamento","date",f.dtpag,R.payRec?"Vazio: "+br(R.payRec):"")}
+  </div>`;
+  if(!R.ini)return `<div class="card"><h3 class="h3">Dados das férias</h3>${form}<div class="al info">Informe a data de início das férias para calcular.</div></div>`;
+  return `<div class="card">
+   <h3 class="h3">Dados das férias</h3>${form}
+   ${R.alerts.map(a=>`<div class="al ${a[0]}">${a[1]}</div>`).join("")}
+   <div class="hero" style="margin-top:18px">
+    <div class="box"><div class="k">Período de gozo</div><div class="v" style="font-size:clamp(18px,1.9vw,23px)">${br(R.ini)} a ${br(R.fim)}</div><div class="s">Retorno em ${br(R.ret)}</div></div>
+    <div class="box"><div class="k">Férias + 1/3</div><div class="v">${money(R.bruto)}</div><div class="s">Pagar até ${br(R.payRec)}</div></div>
+    <div class="box main"><div class="k">Total a receber</div><div class="v">${money(R.total)}</div><div class="s">${dn(R.fer)} dias de férias${R.abono?" + "+R.abono+" de abono":""}</div></div>
+   </div>
+   <div class="blk"><div class="blk-h"><h3>Dias</h3></div>
+    ${ln("Período aquisitivo",R.prop?"em andamento: férias proporcionais":(R.anos>1?"último período completo antes do início":""),`${br(R.paIni)} a ${br(R.paFim)}`)}
+    ${ln("Dias de direito",R.dtxt,dn(R.direito)+" dias")}
+    ${ln("Dias de férias pagos",R.tipo==="coletivas"?"menor valor entre o direito e os dias das coletivas":"dias de gozo",dn(R.fer)+" dias")}
+    ${R.abono?ln("Dias de abono pecuniário","vendidos pelo empregado",R.abono+" dias"):""}
+    ${R.lic?ln("Licença remunerada","dias das coletivas − dias de férias · paga na folha",dn(R.lic)+" dias"):""}
+   </div>
+   <div class="blk"><div class="blk-h"><h3>Valores</h3></div>
+    ${ln("Remuneração base",`salário ${fmt(R.sal)}${R.med?" + médias "+fmt(R.med):""}`,money(R.rem))}
+    ${ln("Férias",`${fmt(R.rem)} ÷ 30 × ${dn(R.fer)}`,money(R.vf))}
+    ${ln("(+) 1/3 constitucional","férias ÷ 3",money(R.terco))}
+    ${R.abono?ln("(+) Abono pecuniário",`${fmt(R.rem)} ÷ 30 × ${R.abono}`,money(R.vab))+ln("(+) 1/3 sobre o abono","abono ÷ 3",money(R.tab)):""}
+    ${ln("Total de férias","férias + 1/3"+(R.abono?" + abono + 1/3 do abono":""),money(R.total),"tot")}
+    <div class="acts"><button class="btn navy" data-rec="fer">Recibo de férias</button></div>
+   </div>
+   <div class="tip"><b>Para lembrar:</b> valores brutos, sem descontos de INSS e IRRF. A licença remunerada das coletivas é paga na folha do mês e não entra no recibo de férias.</div>
+  </div>`;
+}
+
+/* ============ RECIBOS ============ */
+function recibo(kind,via){
+  const e=E(),adm=parse(e.adm);
+  let titulo,sub,itens,liq,decl,data,extra="";
+  if(kind==="p1"||kind==="p2"){
+    const R=calc13();
+    if(kind==="p1"){
+      titulo="RECIBO DE 13º SALÁRIO";sub="1ª parcela · "+ANO;data=R.dt1;
+      itens=[["13º salário · 1ª parcela (adiantamento)",R.avos+"/12",R.p1,0]];liq=R.p1;
+      decl=`referente à <b>1ª parcela do 13º salário de ${ANO}</b>, correspondente a ${R.avos}/12 avos, paga nos termos da Lei 4.749/1965.`;
+    }else{
+      titulo="RECIBO DE 13º SALÁRIO";sub="2ª parcela · "+ANO;data=R.dt2;
+      itens=[["13º salário integral",R.avos+"/12",R.integral,0],["Adiantamento da 1ª parcela","",0,R.p1]];
+      liq=R.p2;
+      decl=`referente à <b>2ª parcela do 13º salário de ${ANO}</b>, correspondente a ${R.avos}/12 avos, conforme demonstrativo acima, dando plena quitação dos valores recebidos.`;
+    }
+  }else{
+    const R=calcFer();titulo="RECIBO DE FÉRIAS";sub=R.tipo==="coletivas"?"Férias coletivas":"Férias individuais";data=R.dtpag;
+    itens=[["Férias",dn(R.fer)+" dias",R.vf,0],["1/3 constitucional sobre férias","",R.terco,0]];
+    if(R.abono){itens.push(["Abono pecuniário",R.abono+" dias",R.vab,0]);itens.push(["1/3 sobre abono pecuniário","",R.tab,0]);}
+    liq=R.total;
+    extra=`<div class="dados" style="grid-template-columns:1fr 1fr 1fr"><div><span>Período aquisitivo</span>${br(R.paIni)} a ${br(R.paFim)}</div><div><span>Período de gozo</span>${br(R.ini)} a ${br(R.fim)}</div><div><span>Retorno ao trabalho</span>${br(R.ret)}</div></div>`;
+    decl=`referente às <b>férias</b> relativas ao período aquisitivo de ${br(R.paIni)} a ${br(R.paFim)}, a serem gozadas de ${br(R.ini)} a ${br(R.fim)}, com retorno em ${br(R.ret)}, conforme demonstrativo acima, nos termos do art. 145 da CLT.`;
+  }
+  const tp=itens.reduce((a,i)=>a+i[2],0),td=itens.reduce((a,i)=>a+i[3],0);
+  return `<div class="rc">
+   <div class="rh"><div><div class="emp">${esc(e.empresa)}</div>${e.cnpj?`<div>CNPJ: ${esc(e.cnpj)}</div>`:""}</div>
+     <div class="ttl"><b>${titulo}</b>${sub}${via?`<div class="via">${via}</div>`:""}</div></div>
+   <div class="dados"><div><span>Empregado</span>${esc(e.nome)}</div><div><span>Admissão</span>${br(adm)}</div><div><span>Salário</span>${money(num(e.sal))}</div>
+     ${e.cargo||e.cpf?`<div><span>Cargo / função</span>${esc(e.cargo)||"—"}</div><div><span>CPF</span>${esc(e.cpf)||"—"}</div><div><span>Data do pagamento</span>${br(data)}</div>`:""}</div>
+   ${extra}
+   <table><thead><tr><th>Descrição</th><th class="n">Referência</th><th class="n">Proventos</th><th class="n">Descontos</th></tr></thead>
+   <tbody>${itens.map(i=>`<tr><td>${i[0]}</td><td class="n">${i[1]}</td><td class="n">${i[2]?fmt(i[2]):""}</td><td class="n">${i[3]?fmt(i[3]):""}</td></tr>`).join("")}</tbody>
+   <tfoot><tr><td colspan="2">Totais</td><td class="n">${fmt(tp)}</td><td class="n">${fmt(td)}</td></tr></tfoot></table>
+   <div class="liq"><span>VALOR A RECEBER</span><span>${money(liq)}</span></div>
+   <p class="decl">Recebi de <b>${esc(e.empresa)}</b>${e.cnpj?`, CNPJ ${esc(e.cnpj)},`:""} a importância de <b>${money(liq)}</b> (${extenso(liq)}), ${decl}</p>
+   <p class="lugar">${e.cidade?esc(e.cidade)+", ":""}${extData(data)}.</p>
+   <div class="ass"><div>${esc(e.nome)}<br>Empregado(a)</div><div>${esc(e.empresa)}<br>Empregador</div></div>
+  </div>`;
+}
+let recKind=null;
+function abrirRecibo(kind){
+  if(!okBase()){toast("Preencha empresa, empregado, admissão e salário");return;}
+  if(kind==="fer"&&!calcFer().ini){toast("Informe o início das férias");return;}
+  recKind=kind;$("#mTitle").textContent={p1:"Recibo · 1ª parcela do 13º",p2:"Recibo · 2ª parcela do 13º",fer:"Recibo de férias"}[kind];
+  montarPreview();$("#modal").classList.add("on");
+}
+function montarPreview(){
+  const two=$("#duasVias").checked;
+  const html=two?recibo(recKind,"1ª via · empregador")+'<hr class="cut">'+recibo(recKind,"2ª via · empregado"):recibo(recKind,"");
+  $("#preview").innerHTML=html;$("#print").innerHTML=html;
+}
+document.querySelector("main").addEventListener("click",ev=>{const b=ev.target.closest("[data-rec]");if(b)abrirRecibo(b.dataset.rec);});
+$("#duasVias").onchange=montarPreview;
+$("#mClose").onclick=()=>$("#modal").classList.remove("on");
+$("#modal").onclick=ev=>{if(ev.target.id==="modal")$("#modal").classList.remove("on");};
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")$("#modal").classList.remove("on");});
+$("#mPrint").onclick=()=>{
+  const e=E(),old=document.title;
+  document.title=({p1:"Recibo 13 1a parcela",p2:"Recibo 13 2a parcela",fer:"Recibo de ferias"}[recKind])+" - "+e.nome;
+  try{window.print();}catch(x){toast("Use Ctrl+P (ou Cmd+P) para salvar em PDF");}
+  setTimeout(()=>document.title=old,1500);
+};
+
+/* ============ RENDER E EVENTOS ============ */
+function render(){
+  lastSig=JSON.stringify([S.tab,S.emp,S.p13,S.fer]);
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
+  $("#v13").hidden=S.tab!=="13";$("#vfer").hidden=S.tab!=="fer";
+  if(S.tab==="13")$("#v13").innerHTML=view13();else $("#vfer").innerHTML=viewFer();
+  bindMain();renderSaved();
+}
+let lastSig="";
+function rerender(){const sig=JSON.stringify([S.tab,S.emp,S.p13,S.fer]);if(sig===lastSig)return;const y=window.scrollY,a=document.activeElement?.id;render();window.scrollTo(0,y);if(a&&document.getElementById(a)&&!a.startsWith("f-")&&!a.startsWith("p13-"))document.getElementById(a).focus();}
+function bindMain(){
+  const map={"p13-dt1":["p13","dt1"],"p13-dt2":["p13","dt2"],"p13-avos":["p13","avos"],"f-tipo":["fer","tipo"],"f-ini":["fer","ini"],"f-dias":["fer","dias"],"f-faltas":["fer","faltas"],"f-abono":["fer","abono"],"f-saldo":["fer","saldo"],"f-dtpag":["fer","dtpag"]};
+  Object.entries(map).forEach(([id,[o,k]])=>{const el=document.getElementById(id);if(!el)return;
+    el.addEventListener("change",()=>{S[o][k]=el.value;if(id==="f-tipo"){S.fer.dias=el.value==="coletivas"?"14":"30";if(el.value==="coletivas")S.fer.abono="0";}save();rerender();});});
+}
+FIELDS.forEach(k=>{const el=document.getElementById(k);el.value=S.emp[k]??"";
+  el.addEventListener("input",()=>{S.emp[k]=el.value;save();clearTimeout(el._t);el._t=setTimeout(rerender,350);});
+  el.addEventListener("change",()=>{S.emp[k]=el.value;save();rerender();});});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;save();render();});
+function renderSaved(){
+  const keys=Object.keys(S.saved).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  $("#savedSel").innerHTML=`<option value="">${keys.length?"Empregados salvos ("+keys.length+")":"Nenhum empregado salvo"}</option>`+keys.map(k=>`<option value="${esc(k)}" ${k===S.cur?"selected":""}>${esc(k)}</option>`).join("");
+}
+$("#savedSel").onchange=ev=>{const k=ev.target.value;if(!k)return;S.cur=k;S.emp=Object.assign({},S.saved[k]);FIELDS.forEach(f=>document.getElementById(f).value=S.emp[f]??"");save();render();toast("Empregado carregado");};
+$("#saveEmp").onclick=()=>{const e=E();if(!e.nome.trim()){toast("Informe o nome do empregado");return;}const k=e.nome.trim()+(e.empresa.trim()?" · "+e.empresa.trim():"");S.saved[k]=e;S.cur=k;save();renderSaved();toast("Empregado salvo");};
+$("#delEmp").onclick=()=>{const k=$("#savedSel").value;if(!k){toast("Escolha um empregado na lista");return;}delete S.saved[k];S.cur="";save();renderSaved();toast("Removido da lista");};
+$("#clearAll").onclick=()=>{S.emp={};S.cur="";S.p13=Object.assign({},DEF.p13);S.fer=Object.assign({},DEF.fer);FIELDS.forEach(f=>document.getElementById(f).value="");save();render();};
+if(!S.fer.ini)S.fer.ini="";
+render();
+}
+</script>
+</body>
+</html>
