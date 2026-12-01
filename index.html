@@ -263,7 +263,7 @@ function avosPeriodo(adm,ref){
 /* ============ ESTADO ============ */
 const KEY="dp-calc-13-ferias-v1";
 const FIELDS=["empresa","nome","adm","sal","cnpj","cpf","cargo","med","cidade"];
-const DEF={tab:"13",p13:{dt1:"",dt2:"",avos:""},fer:{tipo:"individuais",ini:"",dias:"30",faltas:"0-5",abono:"0",saldo:"",dtpag:""},emp:{},saved:{}};
+const DEF={tab:"13",p13:{forma:"2",dt1:"",dt2:"",dtu:"",avos:""},fer:{tipo:"individuais",ini:"",dias:"30",faltas:"0-5",abono:"0",saldo:"",dtpag:""},emp:{},saved:{}};
 let S=Object.assign(JSON.parse(JSON.stringify(DEF)),store.get(KEY,{}));
 S.p13=Object.assign({},DEF.p13,S.p13);S.fer=Object.assign({},DEF.fer,S.fer);S.emp=S.emp||{};S.saved=S.saved||{};
 const save=()=>store.set(KEY,S);
@@ -282,7 +282,7 @@ function calc13(){
   R.integral=r2(rem/12*avos);R.p1=r2(R.integral/2);
   R.p2=r2(R.integral-R.p1);
   R.fgts1=r2(R.p1*0.08);R.fgts2=r2((R.integral-R.p1)*0.08);
-  R.dt1=parse(S.p13.dt1)||new Date(ANO,10,30);R.dt2=parse(S.p13.dt2)||new Date(ANO,11,18);
+  R.unica=S.p13.forma==='unica';R.dtu=parse(S.p13.dtu)||new Date(ANO,10,30);R.fgtsU=r2(R.integral*0.08);R.dt1=parse(S.p13.dt1)||new Date(ANO,10,30);R.dt2=parse(S.p13.dt2)||new Date(ANO,11,18);
   R.inicioMes=meses.length?meses[0]:null;
   return R;
 }
@@ -330,13 +330,42 @@ const inp=(id,label,type,val,help="",attrs="")=>`<div class="f"><label for="${id
 function view13(){
   if(!okBase())return empty("Cálculo do 13º salário");
   const R=calc13(),e=E();
-  return `<div class="card">
+  const forma=`<div class="f" style="max-width:340px"><label for="p13-forma">Forma de pagamento</label><select id="p13-forma">${[["2","Em 2 parcelas (novembro e dezembro)"],["unica","Parcela única"]].map(o=>`<option value="${o[0]}" ${(S.p13.forma||"2")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>`;
+  const zero=R.avos===0?`<div class="al bad">Admissão em ${br(parse(e.adm))}: sem nenhum mês com 15 dias ou mais em ${ANO}, não há 13º a pagar.</div>`:"";
+  const avosLn=ln("Avos de direito",R.avos!==R.auto?`ajustado manualmente (automático: ${R.auto}/12)`:"meses de "+ANO+" com 15 dias ou mais trabalhados",R.avos+"/12");
+  const remLn=ln("Remuneração base",`salário ${fmt(R.sal)}${R.med?" + médias "+fmt(R.med):""}`,money(R.rem));
+  const avosInp=inp("p13-avos","Avos (ajuste manual)","number",S.p13.avos,"Use se houver faltas ou afastamento pelo INSS","min=0 max=12 step=1");
+  if(R.unica){
+    const lim=new Date(ANO,10,30);
+    return `<div class="card">${forma}
+   <div class="hero">
+    <div class="box"><div class="k">Avos de ${ANO}</div><div class="v">${R.avos}/12</div><div class="s">${R.avos===12?"13º integral":"13º proporcional"}</div></div>
+    <div class="box"><div class="k">Data do pagamento</div><div class="v">${br(R.dtu)}</div><div class="s">Prazo: até ${br(lim)}</div></div>
+    <div class="box main"><div class="k">Parcela única</div><div class="v">${money(R.integral)}</div><div class="s">13º completo em um só pagamento</div></div>
+   </div>
+   ${zero}
+   ${R.dtu>lim?`<div class="al bad">Pagamento em ${br(R.dtu)}: a parcela única precisa ser paga até ${br(lim)}, o prazo da 1ª parcela. Depois disso, a empresa fica em atraso com a 1ª parcela (Lei 4.749/1965, art. 2º).</div>`:`<div class="al info">Na parcela única, o 13º inteiro é pago até ${br(lim)}, dentro do prazo da 1ª parcela.</div>`}
+   <div class="blk"><div class="blk-h"><h3>Parcela única</h3><span class="due">até 30/11/${ANO}</span></div>
+    ${remLn}${avosLn}
+    ${ln("13º salário · parcela única",`${fmt(R.rem)} ÷ 12 × ${R.avos} · FGTS de ${money(R.fgtsU)} na competência 11/${ANO}`,money(R.integral),"tot")}
+    <div class="acts"><button class="btn navy" data-rec="pu">Recibo da parcela única</button></div>
+   </div>
+   <details class="blk"><summary>Ajustes do recibo (data de pagamento e avos)</summary>
+    <div class="fgrid">
+     ${inp("p13-dtu","Data de pagamento da parcela única","date",S.p13.dtu,"Vazio: 30/11/"+ANO)}
+     ${avosInp}
+    </div>
+   </details>
+   <div class="tip"><b>Regras usadas:</b> 1/12 por mês com 15 dias ou mais em ${ANO} · parcela única = (salário + médias) ÷ 12 × avos, paga até 30/11 · valores brutos, sem descontos de INSS e IRRF. O ajuste das médias de variáveis até 08/01/2027 não está neste cálculo.</div>
+  </div>`;
+  }
+  return `<div class="card">${forma}
    <div class="hero">
     <div class="box"><div class="k">Avos de ${ANO}</div><div class="v">${R.avos}/12</div><div class="s">${R.avos===12?"13º integral":"13º proporcional"}</div></div>
     <div class="box"><div class="k">1ª parcela</div><div class="v">${money(R.p1)}</div><div class="s">Pagar até ${br(new Date(ANO,10,30))}</div></div>
     <div class="box main"><div class="k">2ª parcela</div><div class="v">${money(R.p2)}</div><div class="s">Pagar até ${br(new Date(ANO,11,18))}</div></div>
    </div>
-   ${R.avos===0?`<div class="al bad">Admissão em ${br(parse(e.adm))}: sem nenhum mês com 15 dias ou mais em ${ANO}, não há 13º a pagar.</div>`:""}
+   ${zero}
    <div class="blk"><div class="blk-h"><h3>1ª parcela</h3><span class="due">até 30/11/${ANO}</span></div>
     ${ln("Remuneração base",`salário ${fmt(R.sal)}${R.med?" + médias "+fmt(R.med):""}`,money(R.rem))}
     ${ln("Avos de direito",R.avos!==R.auto?`ajustado manualmente (automático: ${R.auto}/12)`:"meses de "+ANO+" com 15 dias ou mais trabalhados",R.avos+"/12")}
@@ -405,9 +434,13 @@ function viewFer(){
 function recibo(kind,via){
   const e=E(),adm=parse(e.adm);
   let titulo,sub,itens,liq,decl,data,extra="";
-  if(kind==="p1"||kind==="p2"){
+  if(kind==="p1"||kind==="p2"||kind==="pu"){
     const R=calc13();
-    if(kind==="p1"){
+    if(kind==="pu"){
+      titulo="RECIBO DE 13º SALÁRIO";sub="Parcela única · "+ANO;data=R.dtu;
+      itens=[["13º salário · parcela única",R.avos+"/12",R.integral,0]];liq=R.integral;
+      decl=`referente ao <b>13º salário de ${ANO} pago em parcela única</b>, correspondente a ${R.avos}/12 avos, conforme demonstrativo acima, dando plena quitação dos valores recebidos.`;
+    }else if(kind==="p1"){
       titulo="RECIBO DE 13º SALÁRIO";sub="1ª parcela · "+ANO;data=R.dt1;
       itens=[["13º salário · 1ª parcela (adiantamento)",R.avos+"/12",R.p1,0]];liq=R.p1;
       decl=`referente à <b>1ª parcela do 13º salário de ${ANO}</b>, correspondente a ${R.avos}/12 avos, paga nos termos da Lei 4.749/1965.`;
@@ -445,7 +478,7 @@ let recKind=null;
 function abrirRecibo(kind){
   if(!okBase()){toast("Preencha empresa, empregado, admissão e salário");return;}
   if(kind==="fer"&&!calcFer().ini){toast("Informe o início das férias");return;}
-  recKind=kind;$("#mTitle").textContent={p1:"Recibo · 1ª parcela do 13º",p2:"Recibo · 2ª parcela do 13º",fer:"Recibo de férias"}[kind];
+  recKind=kind;$("#mTitle").textContent={pu:"Recibo · 13º em parcela única",p1:"Recibo · 1ª parcela do 13º",p2:"Recibo · 2ª parcela do 13º",fer:"Recibo de férias"}[kind];
   montarPreview();$("#modal").classList.add("on");
 }
 function montarPreview(){
@@ -460,7 +493,7 @@ $("#modal").onclick=ev=>{if(ev.target.id==="modal")$("#modal").classList.remove(
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")$("#modal").classList.remove("on");});
 $("#mPrint").onclick=()=>{
   const e=E(),old=document.title;
-  document.title=({p1:"Recibo 13 1a parcela",p2:"Recibo 13 2a parcela",fer:"Recibo de ferias"}[recKind])+" - "+e.nome;
+  document.title=({pu:"Recibo 13 parcela unica",p1:"Recibo 13 1a parcela",p2:"Recibo 13 2a parcela",fer:"Recibo de ferias"}[recKind])+" - "+e.nome;
   try{window.print();}catch(x){toast("Use Ctrl+P (ou Cmd+P) para salvar em PDF");}
   setTimeout(()=>document.title=old,1500);
 };
@@ -476,7 +509,7 @@ function render(){
 let lastSig="";
 function rerender(){const sig=JSON.stringify([S.tab,S.emp,S.p13,S.fer]);if(sig===lastSig)return;const y=window.scrollY,a=document.activeElement?.id;render();window.scrollTo(0,y);if(a&&document.getElementById(a)&&!a.startsWith("f-")&&!a.startsWith("p13-"))document.getElementById(a).focus();}
 function bindMain(){
-  const map={"p13-dt1":["p13","dt1"],"p13-dt2":["p13","dt2"],"p13-avos":["p13","avos"],"f-tipo":["fer","tipo"],"f-ini":["fer","ini"],"f-dias":["fer","dias"],"f-faltas":["fer","faltas"],"f-abono":["fer","abono"],"f-saldo":["fer","saldo"],"f-dtpag":["fer","dtpag"]};
+  const map={"p13-forma":["p13","forma"],"p13-dtu":["p13","dtu"],"p13-dt1":["p13","dt1"],"p13-dt2":["p13","dt2"],"p13-avos":["p13","avos"],"f-tipo":["fer","tipo"],"f-ini":["fer","ini"],"f-dias":["fer","dias"],"f-faltas":["fer","faltas"],"f-abono":["fer","abono"],"f-saldo":["fer","saldo"],"f-dtpag":["fer","dtpag"]};
   Object.entries(map).forEach(([id,[o,k]])=>{const el=document.getElementById(id);if(!el)return;
     el.addEventListener("change",()=>{S[o][k]=el.value;if(id==="f-tipo"){S.fer.dias=el.value==="coletivas"?"14":"30";if(el.value==="coletivas")S.fer.abono="0";}save();rerender();});});
 }
